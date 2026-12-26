@@ -42,7 +42,7 @@ except ImportError:
 if sys.platform == "win32":
     import keyboard
 
-APP_VERSION = "3.3.1"
+APP_VERSION = "3.3.2"
 
 # Maelstrom palette
 BG    = "#06030c"

@@ -134,6 +134,7 @@ class MemoryEngine:
         self._process_name = None
         self._aob_scanned = False
         self._aob_slots = []
+        self._area_addr = 0
         self._life_addr = 0
         self._player_addr = 0
         self._offsets = {"hp": LIFE_HEALTH_OFFSET, "mp": LIFE_MANA_OFFSET}
@@ -180,8 +181,13 @@ class MemoryEngine:
     def _reset_chain(self):
         self._aob_scanned = False
         self._aob_slots = []
+        self._clear_context()
+
+    def _clear_context(self):
+        self._area_addr = 0
         self._life_addr = 0
         self._player_addr = 0
+        self._offsets = {"hp": LIFE_HEALTH_OFFSET, "mp": LIFE_MANA_OFFSET}
         self._offset_resolved = {"hp": False, "mp": False}
 
     def _find_aob_slots(self):
@@ -297,9 +303,9 @@ class MemoryEngine:
             return _ptr(self.pm, first + component_index * 8)
         return 0
 
-    def _resolve_chain(self) -> bool:
+    def _resolve_context(self):
         if not self._ensure_process():
-            return False
+            return None
         for slot in self._find_aob_slots():
             game_state = _ptr(self.pm, slot)
             if not game_state:
@@ -322,14 +328,8 @@ class MemoryEngine:
                 player = self._resolve_local_player(area)
                 if not player:
                     continue
-                life = self._resolve_component(player, "Life")
-                if not life:
-                    continue
-                self._player_addr = player
-                self._life_addr = life
-                self._offset_resolved = {"hp": False, "mp": False}
-                return True
-        return False
+                return area, player
+        return None
 
     def _resolve_vital_offset(self, name: str):
         if self._offset_resolved[name]:
@@ -367,10 +367,20 @@ class MemoryEngine:
     def read_vitals(self) -> dict:
         """Возвращает {'hp': MemoryReading, 'mp': MemoryReading} для удачных чтений."""
         result = {}
-        if not self._ensure_process():
+        context = self._resolve_context()
+        if context is None:
             return result
-        if not self._life_addr and not self._resolve_chain():
-            return result
+        area, player = context
+        if area != self._area_addr or player != self._player_addr:
+            self._clear_context()
+            self._area_addr = area
+            self._player_addr = player
+        if not self._life_addr:
+            life = self._resolve_component(player, "Life")
+            if not life:
+                return result
+            self._life_addr = life
+            self._offset_resolved = {"hp": False, "mp": False}
 
         for name in ("hp", "mp"):
             offset = self._resolve_vital_offset(name)
@@ -379,17 +389,7 @@ class MemoryEngine:
                 continue
             vital = _read_vital(self.pm, self._life_addr + offset)
             if not _vital_valid(vital, known_offset=True):
-                self._life_addr = 0
-                self._offset_resolved = {"hp": False, "mp": False}
-                if not self._resolve_chain():
-                    self.last_source[name] = "ocr"
-                    continue
-                offset = self._resolve_vital_offset(name)
-                if offset is None:
-                    self.last_source[name] = "ocr"
-                    continue
-                vital = _read_vital(self.pm, self._life_addr + offset)
-            if not _vital_valid(vital, known_offset=True):
+                self._clear_context()
                 self.last_source[name] = "ocr"
                 continue
             mx = _unreserved_max(vital)
@@ -397,6 +397,10 @@ class MemoryEngine:
                 self.last_source[name] = "ocr"
                 continue
             cur = vital[3]
+            if name == "hp" and cur <= 0:
+                self._clear_context()
+                self.last_source[name] = "ocr"
+                continue
             result[name] = MemoryReading(cur, mx)
             self.last_source[name] = "memory"
         return result
