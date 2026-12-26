@@ -2,6 +2,10 @@
 
 Нажимает клавиши зелий (1 / 2) в Path of Exile 2, когда HP или MP опускается ниже заданного порога.
 
+### Что нового в v3.3.1
+- Добавлена инструкция запуска: скачай exe и запускай от администратора, если нужно чтение памяти; при недоступной памяти включается OCR-fallback.
+- Обновлены exe, ShareF, check_version.bat и Release. Логика автофляски не изменилась.
+
 ### Что нового в v3.3.0
 - HP и MP теперь читаются из памяти игры через Life component — по схеме POE2Radar: AOB -> GameState -> AreaInstance -> локальный игрок -> Life.
 - Offset’ы внутри Life component самоисцеляются после небольших сдвигов расположения пулов; если память недоступна, работает прежний OCR-fallback.
@@ -63,11 +67,12 @@
 - Когда HP или MP падает ниже порога - нажимает нужную клавишу зелья.
 - Работает на активном мониторе, при любом разрешении.
 
-### Как пользоваться
-1. Запусти `autoFlask.exe`.
-2. Задай порог (%) и клавишу (1 или 2) для HP и для MP.
-3. Нажми **START**.
-4. **F8** - аварийный выключатель (останавливает всё).
+### Как запускать
+1. Скачай `autoFlask_v3.3.1.exe` с диска F (папка `autoFlask`) или из Release `v3.3.1` на GitHub.
+2. Запусти файл двойным кликом. Для чтения HP/MP из памяти запусти от администратора: ПКМ по exe → «Запуск от имени администратора».
+3. Если память недоступна, программа сама использует OCR-fallback.
+4. Задай порог (%) и клавишу (1 или 2) для HP и для MP, затем нажми **START**.
+5. **F8** - аварийный выключатель (останавливает всё).
 
 ### Настройки
 - **Threshold** - при каком % срабатывает зелье.
@@ -88,6 +93,10 @@
 # autoFlask (English)
 
 Presses your flask keys (1 / 2) in Path of Exile 2 when HP or MP drops below a threshold you set.
+
+### What's new in v3.3.1
+- Added a simple run instruction: download the exe and run as administrator when memory reading is needed; if memory is unavailable, the OCR fallback is used.
+- Updated the exe, ShareF, check_version.bat and Release. Flask logic is unchanged.
 
 ### What's new in v3.3.0
 - HP and MP are now read from the game memory through the Life component, following POE2Radar: AOB -> GameState -> AreaInstance -> local player -> Life.
@@ -150,11 +159,12 @@ Presses your flask keys (1 / 2) in Path of Exile 2 when HP or MP drops below a t
 - When HP or MP falls below your threshold, it presses the matching flask key.
 - Works on the active monitor, any resolution.
 
-### How to use
-1. Run `autoFlask.exe`.
-2. Set the threshold (%) and the key (1 or 2) for HP and for MP.
-3. Press **START**.
-4. **F8** toggles the kill-switch (pauses everything).
+### How to run
+1. Download `autoFlask_v3.3.1.exe` from drive F (`autoFlask` folder) or from the `v3.3.1` Release on GitHub.
+2. Run the file by double-clicking. To read HP/MP from memory, run as administrator: right-click the exe → “Run as administrator”.
+3. If memory is unavailable, the program automatically uses the OCR fallback.
+4. Set the threshold (%) and key (1 or 2) for HP and for MP, then press **START**.
+5. **F8** toggles the kill-switch (pauses everything).
 
 ### Settings
 - **Threshold** - at what % the flask fires.
