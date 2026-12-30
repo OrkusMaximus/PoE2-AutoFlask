@@ -74,6 +74,7 @@ FAST_DROP_MARGIN = 25.0    # п.п. ниже порога: резкий обва
 HUD_TEXT_MIN   = 165       # min-канал яркости для "цифры видны"
 HUD_BRIGHT_MIN = 15        # минимум ярких пикселей, чтобы считать HUD видимым
 HUD_MISS_LIMIT = 3         # подряд пропавших тиков перед паузой
+MEMORY_DOWN_LOG_AFTER = 40 # тиков без чтений памяти до лога «возможно, патч»
 
 def _app_dir() -> Path:
     if getattr(sys, "frozen", False):
@@ -680,6 +681,8 @@ class GuiApp:
         self.events: queue.Queue = queue.Queue()
         self._hud_ok: Dict[str, Optional[bool]] = {"hp": None, "mp": None}
         self._hud_miss: Dict[str, int] = {"hp": 0, "mp": 0}
+        self._memory_empty_ticks = 0
+        self._memory_down_logged = False
 
         self.root = tk.Tk()
         self.root.title(f"▓▒░ autoFlask v{APP_VERSION} ░▒▓")
@@ -1077,6 +1080,20 @@ class GuiApp:
                             if not self._memory_error_logged:
                                 self.events.put(("log", f"память: {e}; fallback OCR"))
                                 self._memory_error_logged = True
+                        # Память молчит не сразу после старта (игра ещё грузится),
+                        # поэтому лог «вероятно, патч» — только после серии тиков.
+                        if memory_readings:
+                            self._memory_empty_ticks = 0
+                            self._memory_down_logged = False
+                        else:
+                            self._memory_empty_ticks += 1
+                            if (self._memory_empty_ticks >= MEMORY_DOWN_LOG_AFTER
+                                    and not self._memory_down_logged):
+                                self._memory_down_logged = True
+                                self.events.put(("log",
+                                    f"память: HP/MP не читаются "
+                                    f"{self._memory_empty_ticks} тиков подряд — игра закрыта "
+                                    f"или патч сдвинул AOB/offset'ы; fallback OCR"))
 
                     readings: Dict[str, Optional[tuple]] = {"hp": None, "mp": None}
                     rois: Dict[str, np.ndarray] = {}
