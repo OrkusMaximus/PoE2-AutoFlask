@@ -923,7 +923,7 @@ class GuiApp:
         self.btn_kill = self._flat_button(bf, "✕ KILL: OFF", TXT, self.toggle_kill,
                                           font=("Segoe UI", 10), padx=12)
         self.btn_kill.pack(side=tk.LEFT, padx=4)
-        tk.Label(bf, text=f"{self.config.killswitch.upper()} — авари-стоп",
+        tk.Label(bf, text=f"{self.config.killswitch.upper()} — аварийный стоп",
                  font=("Segoe UI", 9), bg=BG, fg=DIM).pack(side=tk.LEFT, padx=(10, 4))
 
         lf = tk.LabelFrame(self.root, text="ЖУРНАЛ", bg=BG, fg=IND2,
