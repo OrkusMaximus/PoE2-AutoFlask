@@ -293,12 +293,17 @@ class ScreenCapture:
         except Exception:
             return None
 
-def region_px(orb: OrbConfig, mon: dict) -> Tuple[int, int, int, int]:
-    x = mon["left"] + int(mon["width"] * orb.region_fx)
-    y = mon["top"] + int(mon["height"] * orb.region_fy)
-    w = max(1, int(mon["width"] * orb.region_fw))
-    h = max(1, int(mon["height"] * orb.region_fh))
+def region_rel(width: int, height: int, orb: OrbConfig) -> Tuple[int, int, int, int]:
+    """Доли экрана -> пиксели внутри области (width, height)."""
+    x = int(width * orb.region_fx)
+    y = int(height * orb.region_fy)
+    w = max(1, int(width * orb.region_fw))
+    h = max(1, int(height * orb.region_fh))
     return x, y, w, h
+
+def region_px(orb: OrbConfig, mon: dict) -> Tuple[int, int, int, int]:
+    x, y, w, h = region_rel(mon["width"], mon["height"], orb)
+    return mon["left"] + x, mon["top"] + y, w, h
 
 def hud_digits_visible(roi: Optional[np.ndarray]) -> bool:
     """min-канал: белый текст ярок во ВСЕХ каналах, цветной орб/фон — нет.
@@ -643,8 +648,7 @@ class DebugView:
             h, w = frame.shape[:2]
             disp = frame.copy()
             for name, orb in (("hp", config.hp), ("mp", config.mp)):
-                ox, oy = int(w * orb.region_fx), int(h * orb.region_fy)
-                ow, oh = int(w * orb.region_fw), int(h * orb.region_fh)
+                ox, oy, ow, oh = region_rel(w, h, orb)
                 color = (26, 26, 255) if name == "hp" else (255, 90, 106)
                 cv2.rectangle(disp, (ox, oy), (ox + ow, oy + oh), color, 2)
             scale = min(990 / w, 620 / h)
