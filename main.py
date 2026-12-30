@@ -1018,11 +1018,7 @@ class GuiApp:
     def start(self):
         if self.thread is not None and self.thread.is_alive():
             return
-        self._apply_panel_values()
-        try:
-            self.config.save(CONFIG_PATH)
-        except OSError as e:
-            self.log(f"ОШИБКА сохранения конфига: {e}")
+        self._save_config()
         self.stop_event.clear()
         self.thread = threading.Thread(target=self._loop, daemon=True)
         self.thread.start()
